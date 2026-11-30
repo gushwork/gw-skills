@@ -1,0 +1,282 @@
+<!doctype html>
+<!-- Reference layout for a Relay dashboard, in plain HTML using the rl- classes.
+     Open it directly in a browser. Add data-theme="light" to <html> to see the light theme (or use the button). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Relay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<style>
+  /* Page layout only: every value is a token. */
+  .page { max-width: 1280px; margin: 0 auto; padding: var(--space-8) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
+  .alerts { display: flex; flex-direction: column; gap: var(--space-2); }
+  .filters { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+  .filters h1 { margin: 0; }
+  .filters .meta { color: var(--ink-muted); }
+  .filters .controls { display: flex; align-items: center; gap: var(--space-3); }
+  .explorer { display: flex; flex-direction: column; gap: var(--space-4); }
+  .explorer-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4); }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-4); }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-3); }
+  .card-title { display: flex; align-items: center; gap: var(--space-2); }
+  .card-title h2 { margin: 0; }
+  .card-head .rl-num { color: var(--ink-subtle); font-size: 12px; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3); }
+  .section-head h2 { margin: 0; }
+  .outcome { display: flex; flex-direction: column; gap: var(--space-4); }
+  .outcome-bar { display: flex; gap: 3px; height: 12px; }
+  .outcome-bar > span { display: block; min-width: 4px; border-radius: var(--radius-pill); }
+  .outcome-legend { display: flex; gap: var(--space-6); margin: 0; }
+  .outcome-legend > div { display: flex; align-items: baseline; gap: var(--space-2); }
+  .outcome-legend dt { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 13px; color: var(--ink-muted); }
+  .outcome-legend dt::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--dot); }
+  .outcome-legend dd { margin: 0; }
+  @media (max-width: 520px) { .page { padding: var(--space-5) var(--space-4); } }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- 1. Alerts: most severe first, three at most. The icon sits in a chip tinted by the tone; the hairline takes the tone too. -->
+  <section class="alerts" aria-label="Alerts">
+    <div class="rl-alert rl-alert-danger" role="alert">
+      <span class="rl-alert-icon" data-icon="x"></span>
+      <div class="rl-alert-body">
+        <div class="rl-alert-title">google / gemini-2.5-pro is failing</div>
+        <div class="rl-alert-text">38% of requests returned 502 in the last 15 minutes. Traffic is falling back to anthropic.</div>
+      </div>
+    </div>
+    <div class="rl-alert rl-alert-warning" role="status">
+      <span class="rl-alert-icon" data-icon="alert"></span>
+      <div class="rl-alert-body">
+        <div class="rl-alert-title">Support bot has used 92% of its monthly budget</div>
+        <div class="rl-alert-text">At the current rate it will exceed $1,000.00 on Sep 27.</div>
+      </div>
+      <button class="rl-btn rl-btn-secondary rl-btn-sm" type="button">Adjust budget</button>
+    </div>
+  </section>
+
+  <!-- 2. Filter row: title left; Live and the time range right. -->
+  <header class="filters">
+    <div>
+      <h1 class="display">Gateway overview</h1>
+      <span class="body-sm meta">Updated 12s ago</span>
+    </div>
+    <div class="controls">
+      <button class="rl-live" type="button" id="live" title="Refresh this page every 30 seconds."><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l9.33 6L4 14z"/></svg>Turn on live</button>
+      <div class="rl-seg" role="group" aria-label="Time range">
+        <button type="button" aria-pressed="false">1h</button>
+        <button type="button" aria-pressed="true">24h</button>
+        <button type="button" aria-pressed="false">7d</button>
+        <button type="button" aria-pressed="false">30d</button>
+      </div>
+      <button class="rl-btn rl-btn-ghost rl-btn-sm" type="button" id="theme">Light theme</button>
+    </div>
+  </header>
+
+  <!-- 3 + 4. Explorer: four metric tiles that are tabs, and one hero chart for the open tab. Each metric keeps its hue
+       from tile to chart. Arrow keys move between tiles. -->
+  <div class="explorer">
+    <div class="explorer-tabs" role="tablist" aria-label="Metric" id="tabs">
+      <button type="button" role="tab" aria-selected="true" class="rl-card rl-stat rl-tile" data-metric="cost" style="--hue: var(--series-2)">
+        <span class="rl-stat-head"><span class="rl-chip rl-chip-sm" data-icon="spend" aria-hidden="true"></span><span class="rl-label">Total spend</span></span>
+        <span class="rl-stat-value">$1,284.07</span>
+        <span class="rl-stat-foot"><span class="rl-delta rl-delta-bad" data-delta="up">+12.4%</span><span class="rl-stat-note">vs prev. period</span></span>
+        <span data-spark="cost"></span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" class="rl-card rl-stat rl-tile" data-metric="requests" style="--hue: var(--series-1)">
+        <span class="rl-stat-head"><span class="rl-chip rl-chip-sm" data-icon="requests" aria-hidden="true"></span><span class="rl-label">Requests</span></span>
+        <span class="rl-stat-value">48.2<span class="rl-stat-unit">k</span></span>
+        <span class="rl-stat-foot"><span class="rl-delta rl-delta-good" data-delta="up">+8.1%</span><span class="rl-stat-note">vs prev. period</span></span>
+        <span data-spark="requests"></span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" class="rl-card rl-stat rl-tile" data-metric="latency" style="--hue: var(--series-4)">
+        <span class="rl-stat-head"><span class="rl-chip rl-chip-sm" data-icon="speed" aria-hidden="true"></span><span class="rl-label">p95 latency</span></span>
+        <span class="rl-stat-value">2.31<span class="rl-stat-unit">s</span></span>
+        <span class="rl-stat-foot"><span class="rl-delta rl-delta-good" data-delta="down">−6.1%</span><span class="rl-stat-note">vs prev. period</span></span>
+        <span data-spark="latency"></span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" class="rl-card rl-stat rl-tile" data-metric="errors" style="--hue: var(--series-5)">
+        <span class="rl-stat-head"><span class="rl-chip rl-chip-sm" data-icon="alert" aria-hidden="true"></span><span class="rl-label">Error rate</span></span>
+        <span class="rl-stat-value">1.42<span class="rl-stat-unit">%</span></span>
+        <span class="rl-stat-foot"><span class="rl-delta rl-delta-bad" data-delta="up">+0.3%</span><span class="rl-stat-note">pts vs prev. period</span></span>
+        <span data-spark="errors"></span>
+      </button>
+    </div>
+
+    <section class="rl-card rl-hero" id="hero" role="tabpanel">
+      <div class="rl-hero-head">
+        <div class="rl-hero-title">
+          <span class="rl-chip" id="hero-chip" aria-hidden="true"></span>
+          <div><h2 class="heading" id="hero-title">Spend</h2><span class="rl-hero-sub" id="hero-sub">Spend per hour in the last 24h</span></div>
+        </div>
+        <dl class="rl-hero-facts">
+          <div><dt>Peak</dt><dd id="hero-peak">—</dd></div>
+          <div><dt>Average</dt><dd id="hero-mean">—</dd></div>
+        </dl>
+      </div>
+      <div class="rl-hero-body" id="hero-body"><div class="rl-chart"></div></div>
+    </section>
+  </div>
+
+  <!-- Secondary charts: small cards keyed to their metric's hue. A single-series chart has no legend. -->
+  <section class="charts" aria-label="Tokens and latency">
+    <div class="rl-card">
+      <div class="card-head"><div class="card-title"><span class="rl-chip rl-chip-sm" style="--hue: var(--series-3)" data-icon="tokens" aria-hidden="true"></span><h2 class="heading">Input tokens</h2></div><span class="rl-num">per hour</span></div>
+      <div class="rl-chart" data-kind="bars" data-series="series-3" data-values="3,2,2,3,4,6,9,12,14,13,12,11,12,14,15,14,12,10,8,6,5,4,3,3" data-height="150"></div>
+    </div>
+    <div class="rl-card">
+      <div class="card-head"><div class="card-title"><span class="rl-chip rl-chip-sm" style="--hue: var(--series-3)" data-icon="tokens" aria-hidden="true"></span><h2 class="heading">Output tokens</h2></div><span class="rl-num">per hour</span></div>
+      <div class="rl-chart" data-kind="bars" data-series="series-3" data-values="1,1,1,2,2,3,4,5,6,5,5,4,5,6,6,6,5,4,3,2,2,2,1,1" data-height="150"></div>
+    </div>
+    <div class="rl-card">
+      <div class="card-head"><div class="card-title"><span class="rl-chip rl-chip-sm" style="--hue: var(--series-4)" data-icon="speed" aria-hidden="true"></span><h2 class="heading">Mean latency</h2></div><span class="rl-num">1.27 s overall</span></div>
+      <div class="rl-chart" data-kind="area" data-series="series-4" data-values="900,880,860,900,1000,1100,1250,1400,1500,1450,1350,1300,1280,1320,1400,1380,1300,1200,1100,1000,950,920,900,890" data-height="150"></div>
+    </div>
+  </section>
+
+  <!-- Outcomes: one bar split by result, so the proportion reads before the numbers do. -->
+  <section class="rl-card outcome">
+    <div class="card-head"><h2 class="heading">Outcomes</h2><span class="rl-num">Complete and HTTP 200–299 count as succeeded</span></div>
+    <div class="outcome-bar" role="img" aria-label="65% succeeded, 35% failed">
+      <span style="flex: 65; background: var(--success)"></span><span style="flex: 35; background: var(--danger)"></span>
+    </div>
+    <dl class="outcome-legend">
+      <div style="--dot: var(--success)"><dt>Succeeded</dt><dd class="metric">51</dd><span class="rl-num" style="color: var(--ink-muted)">65%</span></div>
+      <div style="--dot: var(--danger)"><dt>Failed</dt><dd class="metric">28</dd><span class="rl-num" style="color: var(--ink-muted)">35%</span></div>
+    </dl>
+  </section>
+
+  <!-- 5. Request log: sticky header, newest first. Row click opens the 480px drawer. -->
+  <section aria-label="Request log">
+    <div class="section-head"><h2 class="title">Recent requests</h2><a class="rl-link body-sm" href="#">All requests in the last 24h</a></div>
+    <div class="rl-table-wrap">
+      <table class="rl-table">
+        <thead>
+          <tr><th>Time</th><th>Request</th><th>Model</th><th>Status</th><th class="num">Latency</th><th class="num">Tokens in / out</th><th class="num">Cost</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="sub rl-num">14:02:11</td><td class="key key-id">req_01J8ZQ4KX2</td><td><span style="color: var(--ink)">gpt-4.1-mini</span><span class="sub provider">openai</span></td>
+            <td><span class="rl-status rl-status-success"><span class="rl-status-dot"></span><span class="rl-status-code">200</span><span>OK</span></span></td>
+            <td class="num">842 ms</td><td class="num">1.2k<span class="sub"> / </span>380</td><td class="num" style="color: var(--ink)">$0.0042</td></tr>
+          <tr><td class="sub rl-num">14:01:58</td><td class="key key-id">req_01J8ZQ3M9A</td><td><span style="color: var(--ink)">claude-sonnet-4</span><span class="sub provider">anthropic</span></td>
+            <td><span class="rl-status rl-status-success"><span class="rl-status-dot"></span><span class="rl-status-code">200</span><span>OK</span></span></td>
+            <td class="num slow">2.31 s</td><td class="num">4.8k<span class="sub"> / </span>1.1k</td><td class="num" style="color: var(--ink)">$0.0312</td></tr>
+          <tr><td class="sub rl-num">14:01:40</td><td class="key key-id">req_01J8ZQ2P5C</td><td><span style="color: var(--ink)">gemini-2.5-pro</span><span class="sub provider">google</span></td>
+            <td><span class="rl-status rl-status-danger"><span class="rl-status-dot"></span><span class="rl-status-code">502</span><span>Bad gateway</span></span></td>
+            <td class="num slow">3.05 s</td><td class="num">900<span class="sub"> / </span>0</td><td class="num" style="color: var(--ink)">$0.00</td></tr>
+          <tr><td class="sub rl-num">14:01:12</td><td class="key key-id">req_01J8ZQ1H7E</td><td><span style="color: var(--ink)">gpt-4.1-mini</span><span class="sub provider">openai</span></td>
+            <td><span class="rl-status rl-status-warning"><span class="rl-status-dot"></span><span class="rl-status-code">429</span><span>Rate limited</span></span></td>
+            <td class="num">96 ms</td><td class="num">640<span class="sub"> / </span>0</td><td class="num" style="color: var(--ink)">$0.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+<script>
+  // Minimal renderer for the example; mirrors BarChart, AreaChart, Sparkline and Icon in components.tsx.
+  var ICONS = {
+    x: 'M4.5 4.5l7 7M11.5 4.5l-7 7',
+    alert: 'M8 5v4M8 11.5v.01M7.1 2.3L1.6 12a1 1 0 0 0 .9 1.5h11a1 1 0 0 0 .9-1.5L8.9 2.3a1 1 0 0 0-1.8 0z',
+    spend: 'M8 1.33v13.34M11.33 4.33H6.33a2 2 0 0 0 0 4h3.34a2 2 0 0 1 0 4H4.67',
+    requests: 'M2 3.33h.01M2 8h.01M2 12.67h.01M5.33 3.33h8.67M5.33 8h8.67M5.33 12.67h8.67',
+    speed: 'M8 9.33l2.67-2.67M2.23 12.67a6.67 6.67 0 1 1 11.54 0',
+    tokens: 'M8 1.33L1.33 4.67 8 8l6.67-3.33L8 1.33zM1.33 11.33L8 14.67l6.67-3.34M1.33 8L8 11.33 14.67 8',
+    up: 'M8 12.5v-9M4.5 7L8 3.5 11.5 7', down: 'M8 3.5v9M4.5 9L8 12.5 11.5 9'
+  };
+  var icon = function (name, size) { return '<svg viewBox="0 0 16 16" width="' + (size || 16) + '" height="' + (size || 16) + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>'; };
+  document.querySelectorAll('[data-icon]').forEach(function (el) { el.innerHTML = icon(el.dataset.icon); });
+  document.querySelectorAll('[data-delta]').forEach(function (el) { el.innerHTML = icon(el.dataset.delta, 12) + el.textContent; });
+
+  var DATA = {
+    cost: [31,28,26,30,38,52,70,88,96,92,84,80,78,82,90,88,80,70,60,50,44,40,36,33],
+    requests: [900,820,760,880,1100,1500,2100,2600,2900,2800,2500,2400,2350,2450,2700,2650,2400,2100,1800,1500,1300,1150,1000,950],
+    latency: [1620,1580,1550,1620,1800,1980,2250,2520,2700,2610,2430,2340,2300,2380,2520,2480,2340,2160,1980,1800,1710,1660,1620,1600],
+    errors: [0.8,0.9,0.7,0.8,1.0,1.1,1.3,1.6,1.9,1.7,1.5,1.4,1.3,1.4,1.6,1.5,1.4,1.2,1.1,1.0,0.9,0.9,0.8,0.8]
+  };
+  var META = {
+    cost: { s: 'series-2', kind: 'bars', icon: 'spend', title: 'Spend', fmt: function (n) { return '$' + n.toFixed(2); } },
+    requests: { s: 'series-1', kind: 'bars', icon: 'requests', title: 'Requests', fmt: function (n) { return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n)); } },
+    latency: { s: 'series-4', kind: 'area', icon: 'speed', title: 'p95 latency', fmt: function (n) { return n >= 1000 ? (n / 1000).toFixed(2) + ' s' : Math.round(n) + ' ms'; } },
+    errors: { s: 'series-5', kind: 'area', icon: 'alert', title: 'Error rate', fmt: function (n) { return n.toFixed(1) + '%'; } }
+  };
+  var STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8], uid = 0;
+  function niceTop(max, seg) { var raw = max / seg, pow = Math.pow(10, Math.floor(Math.log10(raw))), st = STEPS.find(function (s) { return s * pow >= raw; }) || 10; return st * pow * seg; }
+  var count = function (n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : n % 1 ? n.toFixed(1) : String(n); };
+  function smooth(p) {
+    var d = 'M' + p[0][0] + ' ' + p[0][1];
+    for (var k = 1; k < p.length - 1; k++) d += ' Q' + p[k][0] + ' ' + p[k][1] + ' ' + (p[k][0] + p[k + 1][0]) / 2 + ' ' + (p[k][1] + p[k + 1][1]) / 2;
+    return d + ' L' + p[p.length - 1][0] + ' ' + p[p.length - 1][1];
+  }
+  function gradient(id, hue, a, b) { return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + hue + ';stop-opacity:' + a + '"/><stop offset="1" style="stop-color:' + hue + ';stop-opacity:' + b + '"/></linearGradient></defs>'; }
+  function chart(el, v, kind, series, fmt, H, seg) {
+    var W = el.clientWidth || 600, L = 48, B = 20, T = 8, iw = W - L, ih = H - B - T, id = 'g' + (uid++), hue = 'var(--' + series + ')';
+    var top = niceTop(Math.max.apply(null, v) || 1, seg), n = v.length, y = function (x) { return T + ih - x / top * ih; };
+    var s = kind === 'bars' ? gradient(id, hue, 1, .5) : gradient(id, hue, .38, 0);
+    for (var i = 0; i <= seg; i++) { var t = top / seg * i; s += '<line class="' + (i ? 'grid' : 'axis') + '" x1="' + L + '" x2="' + W + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="tick" x="' + (L - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + fmt(t) + '</text>'; }
+    if (kind === 'bars') {
+      var bw = iw / n;
+      v.forEach(function (val, i) {
+        var h = val / top * ih, x = L + i * bw + 1, yy = T + ih - h, w = bw - 2, r = Math.min(6, w / 2, h), b = T + ih;
+        s += '<path class="bar" fill="url(#' + id + ')" d="M' + x + ' ' + b + 'V' + (yy + r) + 'Q' + x + ' ' + yy + ' ' + (x + r) + ' ' + yy + 'H' + (x + w - r) + 'Q' + (x + w) + ' ' + yy + ' ' + (x + w) + ' ' + (yy + r) + 'V' + b + 'Z"/>';
+        if (i % 4 === 0) s += '<text class="tick" x="' + (x + w / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + String(i).padStart(2, '0') + ':00</text>';
+      });
+    } else {
+      var st = iw / (n - 1), p = v.map(function (val, i) { return [L + i * st, y(val)]; }), d = smooth(p);
+      s += '<path d="' + d + ' L' + p[n - 1][0] + ' ' + (T + ih) + ' L' + p[0][0] + ' ' + (T + ih) + 'Z" fill="url(#' + id + ')"/><path class="area-line" d="' + d + '" style="stroke:' + hue + '"/>';
+      p.forEach(function (pt, i) { if (i % 4 === 0) s += '<text class="tick" x="' + pt[0] + '" y="' + (H - 4) + '" text-anchor="middle">' + String(i).padStart(2, '0') + ':00</text>'; });
+    }
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" preserveAspectRatio="none" role="img">' + s + '</svg>';
+  }
+  function spark(el, v, series) {
+    var W = 100, H = 44, min = Math.min.apply(null, v), rng = Math.max.apply(null, v) - min || 1, hue = 'var(--' + series + ')', id = 'g' + (uid++);
+    var d = smooth(v.map(function (x, i) { return [i * W / (v.length - 1), 4 + (1 - (x - min) / rng) * (H - 8)]; }));
+    el.outerHTML = '<svg class="rl-spark rl-stat-spark" width="100%" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + gradient(id, hue, .34, 0) + '<path class="rl-spark-area" d="' + d + ' L' + W + ' ' + H + ' L0 ' + H + ' Z" fill="url(#' + id + ')"/><path d="' + d + '" style="stroke:' + hue + '"/></svg>';
+  }
+  function drawCards() { document.querySelectorAll('.rl-chart[data-values]').forEach(function (el) { chart(el, el.dataset.values.split(',').map(Number), el.dataset.kind, el.dataset.series, count, +el.dataset.height, 2); }); }
+  drawCards();
+  document.querySelectorAll('[data-spark]').forEach(function (el) { spark(el, DATA[el.dataset.spark], META[el.dataset.spark].s); });
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('#tabs [role=tab]')), current = 'cost';
+  function show(name) {
+    current = name;
+    var m = META[name], v = DATA[name];
+    tabs.forEach(function (t) { var on = t.dataset.metric === name; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+    document.getElementById('hero').style.setProperty('--hue', 'var(--' + m.s + ')');
+    document.getElementById('hero-chip').innerHTML = icon(m.icon);
+    document.getElementById('hero-title').textContent = m.title;
+    document.getElementById('hero-sub').textContent = m.title + ' per hour in the last 24h';
+    var pk = v.indexOf(Math.max.apply(null, v));
+    document.getElementById('hero-peak').innerHTML = m.fmt(v[pk]) + '<small>' + String(pk).padStart(2, '0') + ':00</small>';
+    var mean = document.getElementById('hero-mean'); mean.parentNode.style.display = m.kind === 'bars' ? '' : 'none';
+    mean.textContent = m.fmt(v.reduce(function (a, b) { return a + b; }, 0) / v.length);
+    var body = document.getElementById('hero-body'), fresh = body.cloneNode(false);
+    fresh.innerHTML = '<div class="rl-chart"></div>'; body.replaceWith(fresh);
+    chart(fresh.firstChild, v, m.kind, m.s, m.fmt, 288, 4);
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.metric); }); });
+  document.getElementById('tabs').addEventListener('keydown', function (e) {
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!step) return;
+    e.preventDefault(); var i = tabs.indexOf(document.activeElement), next = tabs[(i + step + tabs.length) % tabs.length]; next.focus(); next.click();
+  });
+  show('cost');
+  var timer; window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(function () { drawCards(); show(current); }, 120); });
+
+  var live = document.getElementById('live');
+  var offHTML = live.innerHTML;
+  live.addEventListener('click', function () {
+    var on = !live.classList.contains('is-on');
+    live.classList.toggle('is-on', on);
+    live.innerHTML = on ? '<span class="rl-live-dot" aria-hidden="true"></span>Live' : offHTML;
+    live.title = on ? 'Refreshing every 30 seconds. Select to pause.' : 'Refresh this page every 30 seconds.';
+    if (on) live.setAttribute('aria-label', 'Live: refreshing every 30 seconds. Select to pause.'); else live.removeAttribute('aria-label');
+  });
+  var theme = document.getElementById('theme');
+  theme.addEventListener('click', function () { var light = document.documentElement.dataset.theme !== 'light'; document.documentElement.dataset.theme = light ? 'light' : 'dark'; theme.textContent = light ? 'Dark theme' : 'Light theme'; });
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- Reference layout for a Relay documentation page, in plain HTML. Uses tokens.css and docs.css only.
+     Open it directly in a browser; the button switches theme. The real site is project-zero/docs-site. -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing · Relay docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<!-- Top bar: brand, a centred search field with its shortcut, links, theme switch -->
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-name">Relay</span><span class="brand-sub">Docs</span></a>
+  <button class="search-trigger" type="button" aria-label="Search the docs">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7.33 12.67a5.33 5.33 0 1 0 0-10.67 5.33 5.33 0 0 0 0 10.67zM14 14l-2.9-2.9"/></svg>
+    <span class="search-trigger-text">Search the docs</span><kbd>⌘K</kbd>
+  </button>
+  <nav class="topbar-links" aria-label="Site"><a href="#">API</a><a href="#">GitHub</a></nav>
+  <button class="icon-btn theme-toggle" type="button" id="theme" aria-label="Switch theme">◐</button>
+</header>
+
+<div class="shell">
+  <!-- Sidebar: every section open; each section keeps one hue in its chip; the current page is the accent-soft pill -->
+  <aside class="sidebar" aria-label="Documentation">
+    <nav>
+      <div class="nav-group"><span class="nav-heading"><span class="chip chip-sm" style="--hue: var(--accent)" data-icon="bolt"></span>Get started</span>
+        <a class="nav-item" href="#">Quickstart</a><a class="nav-item" href="#">Concepts</a></div>
+      <div class="nav-group"><span class="nav-heading"><span class="chip chip-sm" style="--hue: var(--series-1)" data-icon="route"></span>Guides</span>
+        <a class="nav-item" href="#">Calling the gateway</a><a class="nav-item" href="#" aria-current="page">Routing</a><a class="nav-item" href="#">Failover and health</a><a class="nav-item" href="#">Caching</a></div>
+      <div class="nav-group"><span class="nav-heading"><span class="chip chip-sm" style="--hue: var(--series-2)" data-icon="layout"></span>Admin console</span>
+        <a class="nav-item" href="#">Requests</a><a class="nav-item" href="#">Traces</a></div>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="doc-grid">
+      <article class="doc">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="#">Docs</a><span aria-hidden="true">/</span><span>Guides</span></nav>
+        <header class="doc-head">
+          <h1 class="display">Routing</h1>
+          <p class="doc-lede">Fallback, load balancing, conditions and cheapest-first routing, with retries and timeouts.</p>
+        </header>
+
+        <div class="prose">
+          <h2 id="strategies">Strategies<a class="anchor" href="#strategies" aria-label="Link to this section">#</a></h2>
+          <p>A config is a small tree. The top of the tree has a <code>strategy</code> that decides which child gets the request.</p>
+
+          <aside class="callout callout-warning" role="note"><span class="callout-icon" aria-hidden="true"></span><div class="callout-body"><strong class="callout-title">Warning</strong><p>Relay does not translate between APIs. A fallback list needs endpoints that accept the same request.</p></div></aside>
+
+          <div class="table-wrap"><table>
+            <thead><tr><th>Mode</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>single</code></td><td>Send to the first target.</td></tr>
+              <tr><td><code>fallback</code></td><td>Try targets in order until one answers.</td></tr>
+              <tr><td><code>loadbalance</code></td><td>Pick one target by weight.</td></tr>
+            </tbody>
+          </table></div>
+
+          <h2 id="a-fallback">A fallback, step by step<a class="anchor" href="#a-fallback" aria-label="Link to this section">#</a></h2>
+          <div class="code"><div class="code-title">chat-prod</div><button class="copy" type="button">Copy</button><pre><code class="hljs">{
+  <span class="hljs-attr">"strategy"</span>: { <span class="hljs-attr">"mode"</span>: <span class="hljs-string">"fallback"</span> },
+  <span class="hljs-attr">"targets"</span>: [{ <span class="hljs-attr">"provider"</span>: <span class="hljs-string">"@openai"</span>, <span class="hljs-attr">"retry"</span>: { <span class="hljs-attr">"attempts"</span>: <span class="hljs-number">2</span> } }, { <span class="hljs-attr">"provider"</span>: <span class="hljs-string">"@anthropic"</span> }]
+}</code></pre></div>
+
+          <div class="tabs">
+            <div class="tab-list" role="tablist"><button class="tab" role="tab" aria-selected="true" type="button">curl</button><button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Python</button></div>
+            <div class="tab-panel" role="tabpanel"><div class="code"><pre><code>curl https://ai.gushwork.org/v1/chat/completions -H "x-llm-token: $RELAY_KEY"</code></pre></div></div>
+            <div class="tab-panel" role="tabpanel" hidden><div class="code"><pre><code>client = OpenAI(base_url="https://ai.gushwork.org/v1")</code></pre></div></div>
+          </div>
+
+          <div class="steps"><ol>
+            <li><strong>Add a provider.</strong> Go to Providers and choose New provider.</li>
+            <li><strong>Create a config.</strong> Point a target at it with <code>@openai</code>.</li>
+            <li><strong>Make a call.</strong> Send the request with <code>x-llm-config</code>.</li>
+          </ol></div>
+
+          <!-- Screenshots: a card with a caption; show both themes with .shot-dark / .shot-light, no real data -->
+          <figure class="shot"><div style="aspect-ratio:16/9;background:var(--surface-sunken);display:grid;place-items:center;color:var(--ink-subtle)">Screenshot</div><figcaption>The config editor: the route map on the left, settings for the selected row on the right.</figcaption></figure>
+
+          <div class="cards">
+            <a class="card" href="#"><span class="chip" style="--hue: var(--series-5)" data-icon="bolt"></span><strong>Failover and health</strong><span>How a failing provider is skipped and tried again.</span></a>
+            <a class="card" href="#"><span class="chip" style="--hue: var(--series-3)" data-icon="server"></span><strong>Caching</strong><span>Answer exact repeats without calling the provider.</span></a>
+          </div>
+        </div>
+
+        <nav class="pager" aria-label="Previous and next pages"><a class="pager-link pager-prev" href="#"><span>Previous</span><strong>Calling the gateway</strong></a><a class="pager-link pager-next" href="#"><span>Next</span><strong>Failover and health</strong></a></nav>
+      </article>
+      <aside class="toc" aria-label="On this page"><span class="toc-title">On this page</span>
+        <ul><li class="toc-d2"><a href="#strategies" aria-current="true">Strategies</a></li><li class="toc-d2"><a href="#a-fallback">A fallback, step by step</a></li></ul></aside>
+    </div>
+  </main>
+</div>
+<script>
+  var ICONS = {
+    bolt: 'M9 1.5L3 9h4.5L7 14.5 13 7H8.5L9 1.5z',
+    route: 'M6.67 3.33H2M8 12.67H2M9.33 2v2.67M10.67 11.33v2.67M14 8h-6M14 12.67h-3.33M14 3.33h-4.67M5.33 6.67v2.67M5.33 8H2',
+    layout: 'M2.67 2h3.33a.67.67 0 0 1 .67.67v4.67a.67.67 0 0 1-.67.67h-3.33a.67.67 0 0 1-.67-.67v-4.67a.67.67 0 0 1 .67-.67zM10 2h3.33a.67.67 0 0 1 .67.67v2a.67.67 0 0 1-.67.67h-3.33a.67.67 0 0 1-.67-.67v-2a.67.67 0 0 1 .67-.67zM10 8h3.33a.67.67 0 0 1 .67.67v4.67a.67.67 0 0 1-.67.67h-3.33a.67.67 0 0 1-.67-.67v-4.67a.67.67 0 0 1 .67-.67zM2.67 10.67h3.33a.67.67 0 0 1 .67.67v2a.67.67 0 0 1-.67.67h-3.33a.67.67 0 0 1-.67-.67v-2a.67.67 0 0 1 .67-.67z',
+    server: 'M2.67 1.33h10.67a1.33 1.33 0 0 1 1.33 1.33v2.67a1.33 1.33 0 0 1-1.33 1.33h-10.67a1.33 1.33 0 0 1-1.33-1.33v-2.67a1.33 1.33 0 0 1 1.33-1.33zM2.67 9.33h10.67a1.33 1.33 0 0 1 1.33 1.33v2.67a1.33 1.33 0 0 1-1.33 1.33h-10.67a1.33 1.33 0 0 1-1.33-1.33v-2.67a1.33 1.33 0 0 1 1.33-1.33zM4 4h.01M4 12h.01'
+  };
+  document.querySelectorAll('[data-icon]').forEach(function (el) {
+    el.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[el.dataset.icon] + '"/></svg>';
+  });
+  document.getElementById('theme').addEventListener('click', function () { var r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; });
+  document.querySelectorAll('.tabs').forEach(function (g) {
+    var tabs = g.querySelectorAll('.tab'), panels = g.querySelectorAll('.tab-panel');
+    tabs.forEach(function (t, i) { t.addEventListener('click', function () { tabs.forEach(function (x, j) { x.setAttribute('aria-selected', j === i); x.tabIndex = j === i ? 0 : -1; panels[j].hidden = j !== i; }); }); });
+  });
+</script>
+</body>
+</html>

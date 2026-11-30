@@ -22,11 +22,27 @@ gw-skills/
     │       ├── caller-workflows.md
     │       ├── repo-guidance.md
     │       └── troubleshooting.md
-    └── gushwork-ui-design/
+    ├── gushwork-ui-design/
+    │   ├── SKILL.md
+    │   └── references/
+    │       ├── components.md
+    │       └── design-tokens.md
+    └── relay-design/
         ├── SKILL.md
-        └── references/
-            ├── components.md
-            └── design-tokens.md
+        ├── DESIGN.md
+        ├── assets/
+        │   ├── components.css
+        │   ├── components.tsx
+        │   ├── docs.css
+        │   ├── tokens.css
+        │   └── tokens.json
+        ├── examples/
+        │   ├── dashboard.html
+        │   ├── docs.html
+        │   └── shell.html
+        └── scripts/
+            ├── build_tokens.py
+            └── check_contrast.py
 ```
 
 ## Available Skills
@@ -55,6 +71,14 @@ Covers:
 - Repo guidance: `REVIEW.md`, security scan instructions, `@claude` instructions and allowed tools per stack, PR template
 - Post-merge verification, required checks, and troubleshooting
 
+### 4. [relay-design](file:///skills/relay-design/SKILL.md)
+Use when building, styling, or reviewing any Relay UI (the LLM gateway console): dashboards, charts, request logs, alerts, drawers, or documentation pages.
+Covers:
+- Tokens for both themes, type, and the metric hues (requests, spend, tokens, latency, errors)
+- Reference components and formatters for cost, tokens, and latency
+- Page layout, charts, forms, and copy rules
+- Contrast check and token build scripts
+
 ## How to Install/Use Custom Skills
 
 Install skills with the [`skills` CLI](https://github.com/vercel-labs/skills) (`npx skills add`). No clone needed.
@@ -69,7 +93,7 @@ npx skills add gushwork/gw-skills --list
 npx skills add gushwork/gw-skills --skill graphify-setup -g
 
 # Install several skills
-npx skills add gushwork/gw-skills --skill graphify-setup --skill gushwork-ui-design -g
+npx skills add gushwork/gw-skills --skill graphify-setup --skill relay-design -g
 
 # Install all skills, all agents, no prompts
 npx skills add gushwork/gw-skills --all -g
