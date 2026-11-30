@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay shell</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<style>
+  /* Shell only: a Sidebar, then a column with the TopBar over the page. Every value is a token. */
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 14px/20px var(--font-sans); }
+  .shell { display: flex; min-height: 100vh; }
+  .shell-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .page { flex: 1; padding: var(--space-6); }
+  .page h1 { margin: 0; }
+  .rl-nav-item svg { width: 16px; height: 16px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Sidebar: a jump-to trigger under the brand, every group open, sentence-case headings, the current page in the accent-soft wash with a hairline of accent -->
+  <nav class="rl-nav" aria-label="Primary">
+    <div class="rl-nav-brand">Relay</div>
+    <div class="rl-nav-search-wrap">
+      <button type="button" class="rl-nav-search" aria-label="Jump to a page" aria-keyshortcuts="Control+K Meta+K">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.33 12.67a5.33 5.33 0 1 0 0-10.67 5.33 5.33 0 0 0 0 10.67zM14 14l-2.9-2.9"/></svg>
+        <span class="rl-nav-search-text">Jump to…</span><span class="rl-kbd" aria-hidden="true">⌘K</span>
+      </button>
+    </div>
+    <div class="rl-nav-scroll">
+      <div class="rl-nav-section" role="group" aria-labelledby="g-monitor">
+        <span class="rl-nav-section-label" id="g-monitor">Monitor</span>
+        <a class="rl-nav-item" href="#" aria-current="page"><span class="rl-nav-item-label">Overview</span></a>
+        <a class="rl-nav-item" href="#"><span class="rl-nav-item-label">Requests</span></a>
+        <a class="rl-nav-item" href="#"><span class="rl-nav-item-label">Traces</span></a>
+        <a class="rl-nav-item" href="#"><span class="rl-nav-item-label">Provider health</span></a>
+      </div>
+      <div class="rl-nav-section" role="group" aria-labelledby="g-analytics">
+        <span class="rl-nav-section-label" id="g-analytics">Analytics</span>
+        <a class="rl-nav-item" href="#"><span class="rl-nav-item-label">Summary</span></a>
+        <a class="rl-nav-item" href="#"><span class="rl-nav-item-label">Errors</span></a>
+        <a class="rl-nav-item" href="#"><span class="rl-nav-item-label">Feedback</span></a>
+      </div>
+      <div class="rl-nav-section" role="group" aria-labelledby="g-configure">
+        <span class="rl-nav-section-label" id="g-configure">Configure</span>
+        <a class="rl-nav-item" href="#"><span class="rl-nav-item-label">Configs</span></a>
+        <a class="rl-nav-item" href="#"><span class="rl-nav-item-label">Providers</span></a>
+        <a class="rl-nav-item" href="#"><span class="rl-nav-item-label">API keys</span></a>
+        <a class="rl-nav-item" href="#"><span class="rl-nav-item-label">Settings</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="shell-main">
+    <!-- TopBar: Live and the gateway left, account right. Live is shown only on pages that refresh themselves. -->
+    <header class="rl-topbar">
+      <div class="rl-topbar-start">
+        <div class="rl-topbar-gateway">
+          <button type="button" class="rl-live" title="Refresh this page every 30 seconds."><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l9.33 6L4 14z"/></svg>Turn on live</button>
+          <span class="rl-sr">Gateway</span>
+          <span class="rl-topbar-host" title="Gateway">gateway.gushwork.org</span>
+          <span class="rl-badge rl-badge-neutral rl-badge-mono">prod</span>
+        </div>
+      </div>
+      <div class="rl-topbar-end">
+        <span class="rl-popover">
+          <button type="button" class="rl-user-trigger" id="trigger" aria-label="Account, Ada Lovelace" aria-expanded="true" aria-haspopup="dialog" aria-controls="account">
+            <span class="rl-avatar"><span aria-hidden="true">AL</span></span>
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg>
+          </button>
+          <!-- Account menu: focus lands on the header, never on Sign out -->
+          <div class="rl-popover-panel is-end rl-popover-menu rl-user-panel" id="account" role="dialog" aria-label="Account" tabindex="-1">
+            <div class="rl-user-head" tabindex="-1">
+              <span class="rl-avatar rl-avatar-lg"><span aria-hidden="true">AL</span></span>
+              <div class="rl-user-id">
+                <span class="rl-user-line">
+                  <span class="rl-user-name">Ada Lovelace</span>
+                  <span class="rl-badge rl-badge-neutral">Admin</span>
+                </span>
+                <span class="rl-user-email">ada@gushwork.ai</span>
+              </div>
+            </div>
+            <div role="separator" class="rl-menu-sep"></div>
+            <div class="rl-menu">
+              <button type="button" class="rl-menu-item">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14H3.33A1.33 1.33 0 0 1 2 12.67V3.33A1.33 1.33 0 0 1 3.33 2H6M10.67 11.33L14 8l-3.33-3.33M14 8H6"/></svg>
+                Sign out
+              </button>
+            </div>
+          </div>
+        </span>
+      </div>
+    </header>
+    <main class="page">
+      <h1 class="display">Gateway overview</h1>
+    </main>
+  </div>
+
+</div>
+</body>
+</html>
